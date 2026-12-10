@@ -155,6 +155,12 @@ def travel_time(origin, destination, country, origin_name=None, destination_name
             "Google Maps rejected the request. Check that the API key is set "
             "and that the Routes API is enabled for it."
         )
+    except google_routes.QuotaExceeded as err:
+        logger.warning("Google Maps quota exceeded: %s", err)
+        return tell(
+            "Sorry, the Google Maps daily limit for this skill has been reached. "
+            "Please try again tomorrow."
+        )
     except google_routes.RoutesError as err:
         logger.error("Google Maps error: %s", err)
         return tell("Sorry, I couldn't reach Google Maps just now. Please try again later.")

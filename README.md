@@ -17,23 +17,28 @@ Google Cloud projects can't enable it.
 
 Example answer: *"Right now, it takes 45 minutes to get to Coventry, via M6. It's 25 miles. Traffic is adding about 7 minutes."*
 
-## Cost: free for personal use, using your own key
+## Cost: free
 
-Google offers no keyless "demo" Maps API, so you need your own API key. Personal use stays inside
-Google's free monthly allowance, so you pay nothing:
+You have two free options for the Google key.
 
-* The skill makes one **Compute Routes** request per question. Live-traffic routing is billed on the
-  **Pro** tier, which includes **5,000 free requests a month** (see Google's
-  [Routes API usage and billing](https://developers.google.com/maps/documentation/routes/usage-and-billing)).
-  Even 50 questions a day is only about 1,500 a month.
-* Google still requires a billing account on the project. Step 1 below sets a **daily quota cap**,
-  which makes it impossible to go over the free allowance, even if your key leaks.
+**Option A: Google Maps Demo Key (easiest; no credit card).**
+Get one from [Google Maps Platform](https://mapsplatform.google.com/maps-demo-key/). It works with this skill,
+including live traffic: tested against the Routes API in December 2026. It has a daily request limit set by Google,
+and the skill makes one request per question. When the limit is reached, Google stops answering until the next day,
+with no charge, and Alexa says "the Google Maps daily limit for this skill has been reached". Put the demo key in
+`GOOGLE_MAPS_API_KEY` and skip step 1 below.
+
+**Option B: your own Google Cloud key (higher limits).**
+Live-traffic routing is billed on the Routes API **Pro** tier, which includes **5,000 free requests a month** (see
+[Routes API usage and billing](https://developers.google.com/maps/documentation/routes/usage-and-billing)).
+Google requires a billing account on the project, but step 1 below sets a **daily quota cap**, so you can never go
+over the free allowance, even if your key leaks.
 
 AWS Lambda's free tier covers the hosting.
 
 ## Setup
 
-### 1. Get a Google Maps API key
+### 1. Get a Google Maps API key (skip if you use the Demo Key)
 
 1. Go to the [Google Cloud console](https://console.cloud.google.com/) and create a project, such as `alexa-maps`.
 2. Turn on billing for the project. Google requires this, but you aren't charged within the free allowance.
@@ -118,5 +123,6 @@ Layout:
 |---|---|
 | "Google Maps rejected the request…" | Check `GOOGLE_MAPS_API_KEY` has no extra spaces, the Routes API is enabled, and the key's API restriction includes the Routes API. The full error is in the Lambda's CloudWatch logs. |
 | "I need your address…" | Allow Device Address for the skill in the Alexa app, or set `HOME_ADDRESS`. |
+| "…daily limit for this skill has been reached" | The key's daily quota is used up. It resets the next day. |
 | "I couldn't find a route to…" | Add the town or postcode, or set `REGION_CODE`. |
 | "There was a problem with the requested skill's response" | Check the Lambda's CloudWatch logs. If you set `SKILL_ID`, make sure it matches. |

@@ -284,3 +284,16 @@ def test_invalid_key_400_is_auth_error(http):
         "https://x", 400, "err", {}, io.BytesIO(json.dumps(body).encode()))
     with pytest.raises(google_routes.AuthError):
         google_routes.compute_route("bad", "A", "B")
+
+
+def test_429_is_quota_exceeded(http):
+    http["routes"] = lambda req: http_error(429, "Quota exceeded for quota metric 'Compute Routes requests'")
+    with pytest.raises(google_routes.QuotaExceeded):
+        google_routes.compute_route("k", "A", "B")
+
+
+def test_daily_limit_is_explained(http):
+    http["routes"] = lambda req: http_error(429, "Quota exceeded")
+    resp = skill.lambda_handler(intent_event("GetDirectionsTo", {"destination": "Coventry"}), None)
+    assert "daily limit" in speech(resp)
+    assert resp["response"]["shouldEndSession"] is True

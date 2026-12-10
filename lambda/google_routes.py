@@ -40,6 +40,10 @@ class AuthError(RoutesError):
     """The API key is missing, invalid, or not allowed to call the Routes API."""
 
 
+class QuotaExceeded(RoutesError):
+    """The key's request quota (for example the demo key's daily limit) is used up."""
+
+
 class Route:
     def __init__(self, duration_s, static_duration_s, distance_m, description):
         self.duration_s = duration_s
@@ -108,6 +112,8 @@ def compute_route(api_key, origin, destination, travel_mode="DRIVE",
         if err.code in (401, 403) or any(r.startswith("API_KEY") for r in reasons) \
                 or "api key" in detail.lower():
             raise AuthError(detail)
+        if err.code == 429:
+            raise QuotaExceeded(detail)
         if err.code in (400, 404) and _looks_like_bad_place(detail):
             raise PlaceNotFound(detail)
         raise RoutesError("HTTP %s: %s" % (err.code, detail))
