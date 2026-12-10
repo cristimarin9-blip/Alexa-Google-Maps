@@ -1,7 +1,9 @@
 """Alexa skill: travel times from Google Maps (Routes API).
 
-Environment variables (set them on the Lambda function):
-  GOOGLE_MAPS_API_KEY  required  Your own Google Maps Platform API key.
+Settings come from environment variables (own AWS Lambda) or, for
+Alexa-hosted skills, from settings.json next to this file. Environment
+variables win when both are set.
+  GOOGLE_MAPS_API_KEY  required  Google Maps API key (Maps Demo Key or your own).
   WORK_ADDRESS         optional  Work address, for "how is my commute".
   HOME_ADDRESS         optional  Home address. Used when the Alexa device
                                  address is unavailable.
@@ -31,6 +33,33 @@ HELP_TEXT = (
     "place to another, or how your commute is. What would you like to know?"
 )
 IMPERIAL_REGIONS = {"GB", "US", "LR", "MM"}
+SETTINGS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json")
+_settings_cache = {}
+
+
+def _file_settings():
+    if "data" not in _settings_cache:
+        try:
+            with open(SETTINGS_PATH, encoding="utf-8") as f:
+                data = json.load(f)
+            _settings_cache["data"] = data if isinstance(data, dict) else {}
+        except FileNotFoundError:
+            _settings_cache["data"] = {}
+        except (OSError, ValueError) as err:
+            logger.error("Could not read settings.json: %s", err)
+            _settings_cache["data"] = {}
+    return _settings_cache["data"]
+
+
+def get_setting(name):
+    """Return a setting from the environment, else settings.json; blank means unset."""
+    value = os.environ.get(name)
+    if value is None or not str(value).strip():
+        value = _file_settings().get(name)
+    if value is None:
+        return None
+    value = str(value).strip()
+    return value or None
 
 
 class SkillIdMismatch(Exception):
@@ -54,7 +83,7 @@ def lambda_handler(event, context):
 
 
 def _verify_skill_id(event):
-    expected = os.environ.get("SKILL_ID")
+    expected = get_setting("SKILL_ID")
     if not expected:
         return
     app_id = (
@@ -110,9 +139,9 @@ def directions_from_to(event):
 
 
 def commute_to_work(event):
-    work = os.environ.get("WORK_ADDRESS")
+    work = get_setting("WORK_ADDRESS")
     if not work:
-        return tell("I don't know your work address. Set WORK_ADDRESS on the skill's Lambda function.")
+        return tell("I don't know your work address. Add WORK_ADDRESS to the skill's settings.")
     home, country = device_or_home_address(event)
     if not home:
         return permission_needed()
@@ -120,9 +149,9 @@ def commute_to_work(event):
 
 
 def commute_from_work(event):
-    work = os.environ.get("WORK_ADDRESS")
+    work = get_setting("WORK_ADDRESS")
     if not work:
-        return tell("I don't know your work address. Set WORK_ADDRESS on the skill's Lambda function.")
+        return tell("I don't know your work address. Add WORK_ADDRESS to the skill's settings.")
     home, country = device_or_home_address(event)
     if not home:
         return permission_needed()
@@ -132,16 +161,16 @@ def commute_from_work(event):
 # --------------- Core ------------------
 
 def travel_time(origin, destination, country, origin_name=None, destination_name=None):
-    region = os.environ.get("REGION_CODE") or country
-    mode = (os.environ.get("TRAVEL_MODE") or "DRIVE").upper()
+    region = get_setting("REGION_CODE") or country
+    mode = (get_setting("TRAVEL_MODE") or "DRIVE").upper()
     try:
         route = google_routes.compute_route(
-            os.environ.get("GOOGLE_MAPS_API_KEY"),
+            get_setting("GOOGLE_MAPS_API_KEY"),
             origin,
             destination,
             travel_mode=mode,
             region_code=region,
-            language_code=os.environ.get("LANGUAGE_CODE"),
+            language_code=get_setting("LANGUAGE_CODE"),
         )
     except google_routes.PlaceNotFound:
         place = destination_name or destination
@@ -219,7 +248,7 @@ def _trim(number):
 
 
 def units_for(region):
-    configured = (os.environ.get("UNITS") or "").upper()
+    configured = (get_setting("UNITS") or "").upper()
     if configured in ("IMPERIAL", "METRIC"):
         return configured
     if not region or region.upper() in IMPERIAL_REGIONS:
@@ -241,7 +270,7 @@ def device_or_home_address(event):
     address, country = fetch_device_address(event)
     if address:
         return address, country
-    home = os.environ.get("HOME_ADDRESS")
+    home = get_setting("HOME_ADDRESS")
     if home:
         return home, None
     return None, None
@@ -279,7 +308,7 @@ def fetch_device_address(event, opener=None):
 def permission_needed():
     response = speech_response(
         "I need your address to work out travel times from here. I've sent a card to "
-        "the Alexa app so you can allow address access. You can also set HOME_ADDRESS on the skill.",
+        "the Alexa app so you can allow address access. You can also add HOME_ADDRESS to the skill's settings.",
         end_session=True,
     )
     response["card"] = {"type": "AskForPermissionsConsent", "permissions": [ADDRESS_PERMISSION]}

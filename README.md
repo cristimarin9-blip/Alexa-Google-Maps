@@ -36,7 +36,41 @@ over the free allowance, even if your key leaks.
 
 AWS Lambda's free tier covers the hosting.
 
-## Setup
+## Setup: Alexa-hosted (easiest: no AWS account needed)
+
+Amazon hosts the code for free inside the Alexa developer console. You need only an Amazon account (the one your
+Echo uses) and a Google key: the [Maps Demo Key](https://mapsplatform.google.com/maps-demo-key/) or your own
+(see "Get a Google Maps API key" below).
+
+1. **Create the skill.** Sign in to the [Alexa developer console](https://developer.amazon.com/alexa/console/ask)
+   with your Echo's Amazon account and choose **Create Skill**.
+   * Name: `Google Maps`. Primary locale: the language your Echo uses, for example *English (UK)*.
+   * Type of experience: *Other*. Model: **Custom**. Hosting: **Alexa-hosted (Python)**, in the region nearest you.
+   * Template: **Start from scratch**. Click *Create skill* and wait a minute while it's set up.
+2. **Interaction model.** *Build → Interaction Model → JSON Editor*. Replace everything with the contents of
+   [`skill-package/interactionModels/custom/en-US.json`](skill-package/interactionModels/custom/en-US.json).
+   All the English files are identical. Click **Save**, then **Build skill**.
+   If the console rejects the invocation name `google maps`, change `invocationName` to something like `my maps`.
+3. **Code.** Open the **Code** tab.
+   * Open `lambda/lambda_function.py`, replace everything with [`lambda/lambda_function.py`](lambda/lambda_function.py) from this repo.
+   * Create a file `lambda/google_routes.py` (the *New File* icon) and paste [`lambda/google_routes.py`](lambda/google_routes.py).
+   * Create a file `lambda/settings.json`, paste [`lambda/settings.example.json`](lambda/settings.example.json), and fill it in:
+     your key in `GOOGLE_MAPS_API_KEY`, plus `WORK_ADDRESS` and, optionally, `HOME_ADDRESS`. The other settings are
+     described in the table under "Create the Lambda function" below.
+   * Click **Save**, then **Deploy**.
+   Leave the template's other files (`utils.py`, `requirements.txt`) alone; they're harmless.
+4. **Address permission.** *Build → Permissions*: turn on **Device Address → Full Address**, then *Save*.
+   This lets the skill start "how long to get to…" from your Echo's address.
+5. **Test.** In the **Test** tab, set *Skill testing is enabled in* to **Development**, then type
+   `ask google maps how long to get to Coventry`.
+6. **Use it on your Echo.** With testing enabled, the skill is already on your account's Echo devices. In the
+   Alexa app, open *More → Skills & Games → Your Skills → Dev → Google Maps → Settings* and allow **Device Address**.
+   Check your Echo's address is set under *Devices → your Echo → Device Location*.
+
+Your `settings.json` lives only in your private Alexa-hosted code. Don't commit a real one to this repo
+(`.gitignore` excludes it).
+
+## Setup: your own AWS Lambda (alternative)
 
 ### 1. Get a Google Maps API key (skip if you use the Demo Key)
 
@@ -125,4 +159,4 @@ Layout:
 | "I need your address…" | Allow Device Address for the skill in the Alexa app, or set `HOME_ADDRESS`. |
 | "…daily limit for this skill has been reached" | The key's daily quota is used up. It resets the next day. |
 | "I couldn't find a route to…" | Add the town or postcode, or set `REGION_CODE`. |
-| "There was a problem with the requested skill's response" | Check the Lambda's CloudWatch logs. If you set `SKILL_ID`, make sure it matches. |
+| "There was a problem with the requested skill's response" | Check the logs (Alexa-hosted: *Code → CloudWatch Logs*; own Lambda: CloudWatch). If you set `SKILL_ID`, make sure it matches. Alexa-hosted: check `settings.json` is valid JSON and you clicked **Deploy**. |

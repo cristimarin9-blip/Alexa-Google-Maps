@@ -68,6 +68,8 @@ def env(monkeypatch):
                 "SKILL_ID", "LANGUAGE_CODE"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "test-key")
+    monkeypatch.setattr(skill, "SETTINGS_PATH", "/nonexistent/settings.json")
+    skill._settings_cache.clear()
 
 
 @pytest.fixture
@@ -297,3 +299,45 @@ def test_daily_limit_is_explained(http):
     resp = skill.lambda_handler(intent_event("GetDirectionsTo", {"destination": "Coventry"}), None)
     assert "daily limit" in speech(resp)
     assert resp["response"]["shouldEndSession"] is True
+
+
+# ---------- settings.json (for Alexa-hosted skills) ----------
+
+@pytest.fixture
+def settings_file(tmp_path, monkeypatch):
+    path = tmp_path / "settings.json"
+    monkeypatch.setattr(skill, "SETTINGS_PATH", str(path))
+    skill._settings_cache.clear()
+    yield path
+    skill._settings_cache.clear()
+
+
+def test_settings_file_supplies_key_and_addresses(http, settings_file, monkeypatch):
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY")
+    settings_file.write_text(json.dumps({"GOOGLE_MAPS_API_KEY": "file-key",
+                                         "WORK_ADDRESS": "Warwick University"}))
+    resp = skill.lambda_handler(intent_event("GetCommuteToWork"), None)
+    body, req = routes_body(http)
+    assert req.get_header("X-goog-api-key") == "file-key"
+    assert body["destination"]["address"] == "Warwick University"
+    assert "from home to work" in speech(resp)
+
+
+def test_environment_overrides_settings_file(settings_file):
+    settings_file.write_text(json.dumps({"GOOGLE_MAPS_API_KEY": "file-key"}))
+    assert skill.get_setting("GOOGLE_MAPS_API_KEY") == "test-key"
+
+
+def test_blank_settings_are_ignored(settings_file, monkeypatch):
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY")
+    settings_file.write_text(json.dumps({"GOOGLE_MAPS_API_KEY": "", "HOME_ADDRESS": "  "}))
+    assert skill.get_setting("GOOGLE_MAPS_API_KEY") is None
+    assert skill.get_setting("HOME_ADDRESS") is None
+
+
+def test_missing_or_broken_settings_file_is_ignored(settings_file, monkeypatch):
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY")
+    assert skill.get_setting("GOOGLE_MAPS_API_KEY") is None
+    skill._settings_cache.clear()
+    settings_file.write_text("{not json")
+    assert skill.get_setting("GOOGLE_MAPS_API_KEY") is None

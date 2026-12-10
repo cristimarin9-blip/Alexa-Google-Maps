@@ -1,0 +1,8 @@
+{
+  "GOOGLE_MAPS_API_KEY": "paste-your-maps-demo-key-here",
+  "WORK_ADDRESS": "",
+  "HOME_ADDRESS": "",
+  "REGION_CODE": "GB",
+  "TRAVEL_MODE": "DRIVE",
+  "UNITS": ""
+}
