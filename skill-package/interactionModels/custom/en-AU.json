@@ -1,0 +1,268 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "google maps",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "GetCommuteToWork",
+          "slots": [],
+          "samples": [
+            "how is my commute",
+            "how is my commute to work",
+            "how's my commute",
+            "how is the traffic to work",
+            "how's the traffic to work",
+            "how is the drive to work",
+            "my travel time to work",
+            "how long to get to work",
+            "how long will it take to get to work"
+          ]
+        },
+        {
+          "name": "GetCommuteFromWork",
+          "slots": [],
+          "samples": [
+            "how is my commute home",
+            "how is my commute home from work",
+            "how is the traffic home",
+            "how's the traffic home",
+            "how is the drive home",
+            "my travel time home from work",
+            "how long to get home",
+            "how long will it take to get home"
+          ]
+        },
+        {
+          "name": "GetDirectionsTo",
+          "slots": [
+            {
+              "name": "destination",
+              "type": "PLACE"
+            }
+          ],
+          "samples": [
+            "how long does it take to get to {destination}",
+            "how long will it take to get to {destination}",
+            "how long to {destination}",
+            "how long to get to {destination}",
+            "how long is the drive to {destination}",
+            "how far is {destination}",
+            "how far away is {destination}",
+            "how far to {destination}",
+            "get directions to {destination}",
+            "give me directions to {destination}",
+            "for directions to {destination}",
+            "directions to {destination}",
+            "what is the traffic like to {destination}",
+            "how is the traffic to {destination}",
+            "travel time to {destination}",
+            "what's the travel time to {destination}"
+          ]
+        },
+        {
+          "name": "GetDirectionsFromTo",
+          "slots": [
+            {
+              "name": "origin",
+              "type": "PLACE"
+            },
+            {
+              "name": "destination",
+              "type": "PLACE"
+            }
+          ],
+          "samples": [
+            "get directions from {origin} to {destination}",
+            "give me directions from {origin} to {destination}",
+            "for directions from {origin} to {destination}",
+            "directions from {origin} to {destination}",
+            "how long does it take to get from {origin} to {destination}",
+            "how long from {origin} to {destination}",
+            "how long is the drive from {origin} to {destination}",
+            "how far is it from {origin} to {destination}",
+            "how far from {origin} to {destination}",
+            "travel time from {origin} to {destination}",
+            "what's the traffic like from {origin} to {destination}"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "PLACE",
+          "values": [
+            {
+              "name": {
+                "value": "Coventry"
+              }
+            },
+            {
+              "name": {
+                "value": "London"
+              }
+            },
+            {
+              "name": {
+                "value": "Glasgow"
+              }
+            },
+            {
+              "name": {
+                "value": "Manchester"
+              }
+            },
+            {
+              "name": {
+                "value": "Birmingham"
+              }
+            },
+            {
+              "name": {
+                "value": "Leeds"
+              }
+            },
+            {
+              "name": {
+                "value": "Edinburgh"
+              }
+            },
+            {
+              "name": {
+                "value": "Cardiff"
+              }
+            },
+            {
+              "name": {
+                "value": "Heathrow Airport"
+              }
+            },
+            {
+              "name": {
+                "value": "Gatwick Airport"
+              }
+            },
+            {
+              "name": {
+                "value": "the airport"
+              }
+            },
+            {
+              "name": {
+                "value": "the train station"
+              }
+            },
+            {
+              "name": {
+                "value": "Warwick University"
+              }
+            },
+            {
+              "name": {
+                "value": "New York"
+              }
+            },
+            {
+              "name": {
+                "value": "Boston"
+              }
+            },
+            {
+              "name": {
+                "value": "Chicago"
+              }
+            },
+            {
+              "name": {
+                "value": "Los Angeles"
+              }
+            },
+            {
+              "name": {
+                "value": "San Francisco"
+              }
+            },
+            {
+              "name": {
+                "value": "Seattle"
+              }
+            },
+            {
+              "name": {
+                "value": "Times Square"
+              }
+            },
+            {
+              "name": {
+                "value": "JFK Airport"
+              }
+            },
+            {
+              "name": {
+                "value": "the nearest hospital"
+              }
+            },
+            {
+              "name": {
+                "value": "1 High Street Leamington Spa"
+              }
+            },
+            {
+              "name": {
+                "value": "Buckingham Palace"
+              }
+            },
+            {
+              "name": {
+                "value": "the Eiffel Tower"
+              }
+            },
+            {
+              "name": {
+                "value": "Paris"
+              }
+            },
+            {
+              "name": {
+                "value": "Dublin"
+              }
+            },
+            {
+              "name": {
+                "value": "Oxford"
+              }
+            },
+            {
+              "name": {
+                "value": "Cambridge"
+              }
+            },
+            {
+              "name": {
+                "value": "Brighton"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

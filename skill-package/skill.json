@@ -1,0 +1,112 @@
+{
+  "manifest": {
+    "manifestVersion": "1.0",
+    "publishingInformation": {
+      "locales": {
+        "en-US": {
+          "name": "Google Maps Travel Times",
+          "summary": "Travel times with live traffic from Google Maps.",
+          "description": "Ask how long it takes to get somewhere, for travel times between two places, or how your commute is. Uses your own Google Maps Platform API key.",
+          "examplePhrases": [
+            "Alexa, ask google maps how long to get to Coventry",
+            "Alexa, ask google maps for directions from London to Glasgow",
+            "Alexa, ask google maps how is my commute"
+          ],
+          "keywords": [
+            "maps",
+            "traffic",
+            "commute",
+            "directions"
+          ]
+        },
+        "en-GB": {
+          "name": "Google Maps Travel Times",
+          "summary": "Travel times with live traffic from Google Maps.",
+          "description": "Ask how long it takes to get somewhere, for travel times between two places, or how your commute is. Uses your own Google Maps Platform API key.",
+          "examplePhrases": [
+            "Alexa, ask google maps how long to get to Coventry",
+            "Alexa, ask google maps for directions from London to Glasgow",
+            "Alexa, ask google maps how is my commute"
+          ],
+          "keywords": [
+            "maps",
+            "traffic",
+            "commute",
+            "directions"
+          ]
+        },
+        "en-CA": {
+          "name": "Google Maps Travel Times",
+          "summary": "Travel times with live traffic from Google Maps.",
+          "description": "Ask how long it takes to get somewhere, for travel times between two places, or how your commute is. Uses your own Google Maps Platform API key.",
+          "examplePhrases": [
+            "Alexa, ask google maps how long to get to Coventry",
+            "Alexa, ask google maps for directions from London to Glasgow",
+            "Alexa, ask google maps how is my commute"
+          ],
+          "keywords": [
+            "maps",
+            "traffic",
+            "commute",
+            "directions"
+          ]
+        },
+        "en-AU": {
+          "name": "Google Maps Travel Times",
+          "summary": "Travel times with live traffic from Google Maps.",
+          "description": "Ask how long it takes to get somewhere, for travel times between two places, or how your commute is. Uses your own Google Maps Platform API key.",
+          "examplePhrases": [
+            "Alexa, ask google maps how long to get to Coventry",
+            "Alexa, ask google maps for directions from London to Glasgow",
+            "Alexa, ask google maps how is my commute"
+          ],
+          "keywords": [
+            "maps",
+            "traffic",
+            "commute",
+            "directions"
+          ]
+        },
+        "en-IN": {
+          "name": "Google Maps Travel Times",
+          "summary": "Travel times with live traffic from Google Maps.",
+          "description": "Ask how long it takes to get somewhere, for travel times between two places, or how your commute is. Uses your own Google Maps Platform API key.",
+          "examplePhrases": [
+            "Alexa, ask google maps how long to get to Coventry",
+            "Alexa, ask google maps for directions from London to Glasgow",
+            "Alexa, ask google maps how is my commute"
+          ],
+          "keywords": [
+            "maps",
+            "traffic",
+            "commute",
+            "directions"
+          ]
+        }
+      },
+      "isAvailableWorldwide": true,
+      "testingInstructions": "Personal skill; requires the developer's own Google Maps API key.",
+      "category": "NAVIGATION_AND_TRIP_PLANNER",
+      "distributionCountries": []
+    },
+    "apis": {
+      "custom": {
+        "endpoint": {
+          "uri": "arn:aws:lambda:REGION:ACCOUNT_ID:function:GoogleMaps"
+        }
+      }
+    },
+    "permissions": [
+      {
+        "name": "alexa::devices:all:address:full:read"
+      }
+    ],
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": true,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false
+    }
+  }
+}
